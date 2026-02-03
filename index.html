@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Client Journey - Diagnóstico Empresarial</title>
+    <meta name="description" content="Diagnóstico empresarial completo com inteligência artificial. Analise 7 áreas críticas da gestão comercial e receba um plano de ação personalizado.">
+    <meta name="keywords" content="diagnóstico empresarial, consultoria, gestão comercial, IA, vendas, métricas">
+    <meta name="author" content="AI Client Journey">
+    <meta property="og:title" content="AI Client Journey - Diagnóstico Empresarial">
+    <meta property="og:description" content="Transforme sua gestão comercial com IA. Diagnóstico completo em 5 minutos.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ai-client-journey.vercel.app">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://ai-client-journey.vercel.app">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .glass-dark {
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.1' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: bottom;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .pulse-ring { animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        
+        .recording { animation: recording 1.5s ease-in-out infinite; }
+        
+        @keyframes recording {
+            0%, 100% { transform: scale(1); background-color: #ef4444; }
+            50% { transform: scale(1.05); background-color: #dc2626; }
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .section.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        
+        .area-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .area-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .option-label {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .option-label:hover {
+            border-color: #9333ea;
+            background-color: #faf5ff;
+        }
+        
+        .option-label.selected {
+            border-color: #9333ea;
+            background-color: #f3e8ff;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.active { display: flex; }
+        
+        .audio-bar {
+            width: 4px;
+            background: #ef4444;
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+        
+        .nav-link { transition: color 0.3s; }
+        .nav-link:hover { color: white; }
+        
+        .input-method-btn { transition: all 0.3s ease; }
+        
+        .input-method-btn.active {
+            background: linear-gradient(135deg, #9333ea 0%, #ec4899 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .textarea-auto {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .permission-toast { animation: slideDown 0.3s ease-out; }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid #9333ea;
+            color: #9333ea;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Permission Toast -->
+    <div id="permission-toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 hidden">
+        <div class="bg-green-500 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 permission-toast">
+            <i class="fas fa-check-circle"></i>
+            <span>Permissão de áudio concedida automaticamente</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-dark fixed w-full z-40 top-0 left-0 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showSection('home')">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-xl"></i>
+                    </div>
+                    <span class="text-white font-bold text-xl tracking-tight">AI Client Journey</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="showSection('home')" class="nav-link text-gray-300">Início</button>
+                    <button onclick="showSection('diagnostico')" class="nav-link text-gray-300">Diagnóstico</button>
+                    <button onclick="showSection('dashboard')" class="nav-link text-gray-300">Dashboard</button>
+                </div>
+                <button id="nav-toggle" class="md:hidden text-white p-2">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden pb-4">
+                <button onclick="showSection('home')" class="block w-full text-left text-gray-300 py-2 hover:text-white">Início</button>
+                <button onclick="showSection('diagnostico')" class="block w-full text-left text-gray-300 py-2 hover:text-white">Diagnóstico</button>
+                <button onclick="showSection('dashboard')" class="block w-full text-left text-gray-300 py-2 hover:text-white">Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="section active pt-32 pb-20 px-4 relative min-h-screen">
+        <div class="wave"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-16">
+                <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+                    Diagnóstico Empresarial<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-pink-500">com Inteligência Artificial</span>
+                </h1>
+                <p class="text-xl text-gray-200 mb-10 max-w-3xl mx-auto">
+                    Transforme sua gestão comercial com IA avançada. Obtenha um diagnóstico completo da sua empresa em minutos e receba um plano de ação personalizado.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="openPreDiagnostico()" class="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:shadow-2xl transform hover:scale-105 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-microphone"></i>
+                        Pré-diagnóstico Rápido
+                    </button>
+                    <button onclick="showSection('diagnostico')" class="bg-white text-purple-600 px-8 py-4 rounded-full font-semibold text-lg hover:shadow-2xl transform hover:scale-105 transition">
+                        Diagnóstico Completo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-20">
+                <div class="glass rounded-2xl p-6 text-center area-card" onclick="openPreDiagnostico()">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-microphone-alt text-red-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Pré-diagnóstico Rápido</h3>
+                    <p class="text-gray-600 text-sm">Descreva sua empresa por áudio ou texto e receba uma análise preliminar imediata</p>
+                </div>
+                <div class="glass rounded-2xl p-6 text-center area-card" onclick="showSection('diagnostico')">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-clipboard-list text-blue-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Diagnóstico Completo</h3>
+                    <p class="text-gray-600 text-sm">Questionário detalhado por áreas com análise aprofundada e scores</p>
+                </div>
+                <div class="glass rounded-2xl p-6 text-center area-card" onclick="showSection('dashboard')">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-file-pdf text-green-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Relatórios em PDF</h3>
+                    <p class="text-gray-600 text-sm">Exporte relatórios profissionais com gráficos e plano de ação</p>
+                </div>
+                <div class="glass rounded-2xl p-6 text-center area-card" onclick="showSection('dashboard')">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-tasks text-purple-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Plano de Ação</h3>
+                    <p class="text-gray-600 text-sm">Recomendações estratégicas priorizadas para melhorar sua gestão</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pre-diagnóstico Modal -->
+    <div id="pre-diagnostico-modal" class="modal">
+        <div class="glass rounded-3xl max-w-3xl w-full p-8 relative max-h-[95vh] overflow-y-auto">
+            <button onclick="closePreDiagnostico()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition z-10">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+            
+            <h2 class="text-3xl font-bold text-center mb-2 text-gray-800">Pré-diagnóstico Express</h2>
+            <p class="text-center text-gray-600 mb-6">Escolha como deseja descrever sua empresa</p>
+
+            <!-- Input Method Selector -->
+            <div class="flex justify-center gap-4 mb-6">
+                <button onclick="switchInputMethod('audio')" id="btn-audio" class="input-method-btn active px-6 py-3 rounded-full border-2 border-purple-200 font-semibold flex items-center gap-2">
+                    <i class="fas fa-microphone"></i>
+                    Áudio
+                </button>
+                <button onclick="switchInputMethod('texto')" id="btn-texto" class="input-method-btn px-6 py-3 rounded-full border-2 border-purple-200 font-semibold flex items-center gap-2 text-gray-600">
+                    <i class="fas fa-keyboard"></i>
+                    Texto
+                </button>
+            </div>
+
+            <!-- Audio Section -->
+            <div id="audio-section">
+                <div class="flex justify-center mb-6">
+                    <div id="record-btn" onclick="toggleRecording()" class="w-28 h-28 bg-red-500 rounded-full flex items-center justify-center cursor-pointer pulse-ring hover:bg-red-600 transition shadow-2xl relative">
+                        <i class="fas fa-microphone text-white text-3xl" id="mic-icon"></i>
+                        <div id="recording-indicator" class="absolute -top-1 -right-1 w-6 h-6 bg-red-600 rounded-full hidden animate-pulse"></div>
+                    </div>
+                </div>
+                
+                <div class="text-center mb-4">
+                    <span id="timer" class="text-3xl font-mono font-bold text-gray-700">00:00</span>
+                    <p class="text-gray-500 mt-2 text-sm" id="recording-text">Clique para iniciar a gravação (máx. 5 min)</p>
+                </div>
+
+                <div id="audio-visualizer" class="h-12 flex items-center justify-center gap-1 mb-4 opacity-0 transition-opacity bg-gray-100 rounded-xl mx-4"></div>
+
+                <div class="text-center text-xs text-gray-400 mt-2">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    A permissão de áudio é solicitada automaticamente ao clicar
+                </div>
+            </div>
+
+            <!-- Text Section (Hidden by default) -->
+            <div id="text-section" class="hidden">
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Descreva sua empresa, desafios e objetivos:</label>
+                    <textarea 
+                        id="company-description" 
+                        class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none textarea-auto text-gray-700"
+                        placeholder="Ex: Somos uma empresa de software B2B com 3 anos no mercado. Nosso principal desafio é..."
+                        maxlength="2000"
+                    ></textarea>
+                    <div class="flex justify-between mt-2 text-xs text-gray-500">
+                        <span>Mínimo: 50 caracteres</span>
+                        <span id="char-count">0 / 2000</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center">
+                    <button onclick="analyzeText()" id="analyze-text-btn" class="bg-gradient-to-r from-purple-600 to-pink-500 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <i class="fas fa-robot"></i>
+                        Analisar com IA
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analysis Section -->
+            <div id="analysis-section" class="hidden text-center py-8">
+                <div class="mb-6">
+                    <div class="relative w-24 h-24 mx-auto mb-4">
+                        <i class="fas fa-robot text-6xl text-purple-500 absolute top-0 left-0 animate-bounce"></i>
+                        <div class="absolute top-0 right-0 w-6 h-6 bg-green-400 rounded-full border-4 border-white"></div>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 text-gray-800">Analisando...</h3>
+                    <p class="text-gray-600" id="analysis-status">Processando informações</p>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3 max-w-md mx-auto">
+                    <div id="analysis-progress" class="bg-gradient-to-r from-purple-600 to-pink-500 h-3 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-section" class="hidden">
+                <h3 class="text-2xl font-bold mb-6 text-center text-gray-800">Análise Preliminar</h3>
+                <div id="pre-diagnosis-results" class="space-y-4 max-h-96 overflow-y-auto pr-2 mb-6"></div>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="closePreDiagnostico()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-full hover:bg-gray-300 transition font-semibold">
+                        Fechar
+                    </button>
+                    <button onclick="closePreDiagnostico(); showSection('diagnostico');" class="bg-purple-600 text-white px-6 py-3 rounded-full hover:bg-purple-700 transition font-semibold">
+                        Fazer Diagnóstico Completo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diagnóstico Completo Section -->
+    <section id="diagnostico" class="section pt-24 pb-20 px-4 min-h-screen bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Diagnóstico Completo</h2>
+                <p class="text-gray-600">Responda o questionário sobre as 7 áreas críticas da sua empresa</p>
+            </div>
+
+            <!-- Progress -->
+            <div class="bg-white rounded-2xl p-6 mb-8 shadow-lg">
+                <div class="flex justify-between mb-2">
+                    <span class="font-semibold text-gray-700">Progresso</span>
+                    <span id="progress-text" class="text-purple-600 font-bold">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="main-progress" class="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question Container -->
+            <div id="question-container" class="bg-white rounded-3xl shadow-xl p-8 mb-8">
+                <div id="area-header" class="mb-6 pb-4 border-b border-gray-200">
+                    <span id="area-number" class="text-sm font-bold text-purple-600 uppercase tracking-wide">Área 1 de 7</span>
+                    <h3 id="area-title" class="text-2xl font-bold text-gray-800 mt-1">Carregando...</h3>
+                    <p id="area-description" class="text-gray-600 mt-2">Carregando...</p>
+                </div>
+
+                <div id="question-content" class="mb-8"></div>
+
+                <div class="flex justify-between items-center">
+                    <button id="prev-btn" onclick="previousQuestion()" class="px-6 py-3 rounded-full border-2 border-gray-300 text-gray-600 hover:border-purple-500 hover:text-purple-500 transition disabled:opacity-50 disabled:cursor-not-allowed font-semibold" disabled>
+                        <i class="fas fa-arrow-left mr-2"></i>Anterior
+                    </button>
+                    <span id="question-counter" class="text-gray-400 text-sm">Pergunta 1 de 21</span>
+                    <button id="next-btn" onclick="nextQuestion()" class="px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 text-white hover:shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed font-semibold">
+                        Próximo<i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Cards Summary -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+                <div class="area-summary-card bg-white p-4 rounded-xl shadow opacity-50 border-2 border-transparent transition-all" data-area="0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                            <i class="fas fa-gem text-purple-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-800">Oferta</p>
+                            <p class="text-xs text-gray-500">Proposta de Valor</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="area-summary-card bg-white p-4 rounded-xl shadow opacity-50 border-2 border-transparent transition-all" data-area="1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-bullseye text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-800">Segmentação</p>
+                            <p class="text-xs text-gray-500">Público-Alvo</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="area-summary-card bg-white p-4 rounded-xl shadow opacity-50 border-2 border-transparent transition-all" data-area="2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-funnel-dollar text-green-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-800">Funil</p>
+                            <p class="text-xs text-gray-500">Processo Comercial</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="area-summary-card bg-white p-4 rounded-xl shadow opacity-50 border-2 border-transparent transition-all" data-area="3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                            <i class="fas fa-users text-yellow-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-800">Equipe</p>
+                            <p class="text-xs text-gray-500">Capacitação</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="area-summary-card bg-white p-4 rounded-xl shadow opacity-50 border-2 border-transparent transition-all" data-area="4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                            <i class="fas fa-chart-line text-red-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-800">Métricas</p>
+                            <p class="text-xs text-gray-500">KPIs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="area-summary-card bg-white p-4 rounded-xl shadow opacity-50 border-2 border-transparent transition-all" data-area="5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                            <i class="fas fa-cogs text-indigo-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-800">Tecnologia</p>
+                            <p class="text-xs text-gray-500">Ferramentas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="area-summary-card bg-white p-4 rounded-xl shadow opacity-50 border-2 border-transparent transition-all" data-area="6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center">
+                            <i class="fas fa-handshake text-pink-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-800">Pós-venda</p>
+                            <p class="text-xs text-gray-500">Retenção</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section pt-24 pb-20 px-4 min-h-screen bg-gray-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h2 class="text-4xl font-bold text-gray-800">Dashboard de Resultados</h2>
+                    <p class="text-gray-600 mt-2">Visualize seus scores e acompanhe a evolução</p>
+                </div>
+                <button onclick="generatePDF()" class="bg-red-600 text-white px-6 py-3 rounded-full hover:bg-red-700 transition flex items-center gap-2 shadow-lg font-semibold">
+                    <i class="fas fa-file-pdf"></i>
+                    Exportar PDF
+                </button>
+            </div>
+
+            <!-- Score Overview -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <h3 class="text-gray-600 font-semibold mb-2">Score Geral</h3>
+                    <div class="flex items-end gap-2">
+                        <span id="overall-score" class="text-5xl font-bold text-purple-600">0%</span>
+                        <span class="text-gray-400 mb-2">/ 100%</span>
+                    </div>
+                    <div class="mt-4 h-3 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="overall-bar" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <h3 class="text-gray-600 font-semibold mb-2">Status</h3>
+                    <div id="status-badge" class="inline-flex items-center px-4 py-2 rounded-full bg-gray-100 text-gray-800 font-semibold">
+                        <i class="fas fa-clock mr-2"></i>
+                        <span>Aguardando</span>
+                    </div>
+                    <p id="status-text" class="mt-3 text-sm text-gray-600">Complete o diagnóstico para ver sua classificação completa.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <h3 class="text-gray-600 font-semibold mb-2">Próximos Passos</h3>
+                    <p class="text-2xl font-bold text-gray-800" id="next-steps-count">-</p>
+                    <p class="text-sm text-gray-600 mt-1">precisam de atenção</p>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <h3 class="font-bold text-lg mb-4 text-gray-800">Desempenho por Área</h3>
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <h3 class="font-bold text-lg mb-4 text-gray-800">Comparativo de Pontuação</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Results -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 mb-8">
+                <div class="p-6 border-b border-gray-200 bg-gray-50">
+                    <h3 class="font-bold text-xl text-gray-800">Análise Detalhada por Área</h3>
+                </div>
+                <div id="detailed-results" class="divide-y divide-gray-200">
+                    <div class="p-8 text-center text-gray-500">
+                        Complete o diagnóstico para ver os resultados detalhados.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Plan -->
+            <div class="bg-gradient-to-r from-purple-600 to-pink-500 rounded-2xl p-8 text-white shadow-xl">
+                <h3 class="text-2xl font-bold mb-6"><i class="fas fa-rocket mr-2"></i>Plano de Ação Prioritário</h3>
+                <div id="action-plan" class="space-y-4">
+                    <div class="bg-white bg-opacity-20 rounded-xl p-4">
+                        <p class="opacity-90">Complete o diagnóstico para gerar seu plano de ação personalizado.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Global State
+        let currentSection = 'home';
+        let currentQuestion = 0;
+        let answers = {};
+        let isRecording = false;
+        let recordingTime = 0;
+        let recordingInterval;
+        let mediaRecorder;
+        let audioChunks = [];
+        let currentInputMethod = 'audio';
+        let audioPermissionGranted = false;
+        
+        // Areas and Questions Data
+        const areas = [
+            {
+                name: "Oferta e Proposta de Valor",
+                icon: "fa-gem",
+                color: "purple",
+                description: "Clareza e diferenciação da sua oferta no mercado",
+                questions: [
+                    { text: "Sua proposta de valor é claramente diferenciada da concorrência?", options: ["Não temos clareza", "Pouco diferenciada", "Diferenciada", "Muito diferenciada", "Extremamente única"] },
+                    { text: "Os clientes entendem imediatamente o valor que vocês entregam?", options: ["Nunca", "Raramente", "Às vezes", "Frequentemente", "Sempre"] },
+                    { text: "Vocês comunicam os resultados concretos que os clientes terão?", options: ["Não comunicamos", "Comunicamos pouco", "Comunicamos regularmente", "Comunicamos bem", "Comunicamos muito bem"] }
+                ]
+            },
+            {
+                name: "Segmentação e Público-Alvo",
+                icon: "fa-bullseye",
+                color: "blue",
+                description: "Foco no cliente ideal e segmentação de mercado",
+                questions: [
+                    { text: "Você tem clareza absoluta de quem é seu cliente ideal?", options: ["Nenhuma clareza", "Pouca clareza", "Clareza moderada", "Boa clareza", "Total clareza"] },
+                    { text: "Sua equipe sabe exatamente quem prospectar?", options: ["Não sabe", "Sabe pouco", "Sabe mais ou menos", "Sabe bem", "Sabe perfeitamente"] },
+                    { text: "Você segmenta sua comunicação por tipo de cliente?", options: ["Nunca", "Raramente", "Às vezes", "Frequentemente", "Sempre"] }
+                ]
+            },
+            {
+                name: "Funil de Vendas",
+                icon: "fa-funnel-dollar",
+                color: "green",
+                description: "Processo comercial estruturado e previsível",
+                questions: [
+                    { text: "Você tem um funil de vendas claramente definido?", options: ["Não temos", "Temos informal", "Temos básico", "Temos estruturado", "Temos muito maduro"] },
+                    { text: "Consegue previsibilidade de receita futura?", options: ["Nenhuma", "Pouca", "Moderada", "Boa", "Excelente"] },
+                    { text: "Sua taxa de conversão é medida e otimizada constantemente?", options: ["Não medimos", "Medimos pouco", "Medimos regularmente", "Otimizamos frequentemente", "Otimização contínua"] }
+                ]
+            },
+            {
+                name: "Equipe Comercial",
+                icon: "fa-users",
+                color: "yellow",
+                description: "Capacitação e processos da equipe de vendas",
+                questions: [
+                    { text: "Sua equipe tem processo de vendas documentado?", options: ["Não existe", "Existe informal", "Documentado básico", "Bem documentado", "Documentado e otimizado"] },
+                    { text: "Há treinamento contínuo da equipe?", options: ["Nunca", "Raramente", "Mensal", "Semanal", "Diário/Contínuo"] },
+                    { text: "Os vendedores têm metas claras e acompanhamento?", options: ["Não", "Pouco", "Regular", "Bom", "Excelente"] }
+                ]
+            },
+            {
+                name: "Métricas e KPIs",
+                icon: "fa-chart-line",
+                color: "red",
+                description: "Gestão baseada em dados e indicadores",
+                questions: [
+                    { text: "Você tem dashboard de acompanhamento em tempo real?", options: ["Não", "Planilhas básicas", "Dashboard simples", "Dashboard completo", "BI avançado"] },
+                    { text: "As decisões são baseadas em dados?", options: ["Nunca", "Raramente", "Às vezes", "Frequentemente", "Sempre"] },
+                    { text: "Você sabe o CAC (Custo de Aquisição) e LTV (Valor do Cliente)?", options: ["Não sei", "Sei aproximado", "Sei um deles", "Sei ambos", "Sei e monitoro"] }
+                ]
+            },
+            {
+                name: "Tecnologia e Ferramentas",
+                icon: "fa-cogs",
+                color: "indigo",
+                description: "Stack tecnológico e automação de processos",
+                questions: [
+                    { text: "Você usa CRM para gestão de relacionamento?", options: ["Não uso", "Uso planilhas", "CRM básico", "CRM completo", "CRM + integrações"] },
+                    { text: "Há automação de processos de marketing e vendas?", options: ["Nenhuma", "Pouca", "Algumas", "Muitas", "Totalmente automatizado"] },
+                    { text: "As ferramentas se comunicam entre si (integração)?", options: ["Não", "Pouco", "Parcial", "Boa parte", "Totalmente integrado"] }
+                ]
+            },
+            {
+                name: "Pós-venda e Retenção",
+                icon: "fa-handshake",
+                color: "pink",
+                description: "Fidelização e expansão de receita com clientes",
+                questions: [
+                    { text: "Você tem processo de onboarding de clientes?", options: ["Não", "Informal", "Básico", "Estruturado", "Excelente"] },
+                    { text: "Mede a satisfação e churn (perda) de clientes?", options: ["Não", "Informalmente", "Regularmente", "Frequentemente", "Em tempo real"] },
+                    { text: "Tem estratégia de upsell e cross-sell?", options: ["Não", "Pouco", "Às vezes", "Frequentemente", "Sistema estruturado"] }
+                ]
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initAudioVisualizer();
+            setupMobileMenu();
+            setupTextInput();
+            renderQuestion();
+            requestAudioPermission();
+        });
+
+        function requestAudioPermission() {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        audioPermissionGranted = true;
+                        stream.getTracks().forEach(track => track.stop());
+                        showPermissionToast();
+                    })
+                    .catch(err => {
+                        console.log('Permissão de áudio não concedida automaticamente:', err);
+                        audioPermissionGranted = false;
+                    });
+            }
+        }
+
+        function showPermissionToast() {
+            const toast = document.getElementById('permission-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function setupMobileMenu() {
+            const toggle = document.getElementById('nav-toggle');
+            const menu = document.getElementById('mobile-menu');
+            
+            toggle.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+        }
+
+        function setupTextInput() {
+            const textarea = document.getElementById('company-description');
+            const charCount = document.getElementById('char-count');
+            const analyzeBtn = document.getElementById('analyze-text-btn');
+            
+            textarea.addEventListener('input', function() {
+                const len = this.value.length;
+                charCount.textContent = `${len} / 2000`;
+                
+                if (len >= 50) {
+                    analyzeBtn.disabled = false;
+                    charCount.classList.add('text-green-600');
+                    charCount.classList.remove('text-gray-500');
+                } else {
+                    analyzeBtn.disabled = true;
+                    charCount.classList.remove('text-green-600');
+                    charCount.classList.add('text-gray-500');
+                }
+            });
+        }
+
+        function initAudioVisualizer() {
+            const container = document.getElementById('audio-visualizer');
+            if (!container) return;
+            container.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'audio-bar';
+                bar.style.height = '20%';
+                container.appendChild(bar);
+            }
+        }
+
+        function switchInputMethod(method) {
+            currentInputMethod = method;
+            
+            document.getElementById('btn-audio').classList.toggle('active', method === 'audio');
+            document.getElementById('btn-texto').classList.toggle('active', method === 'texto');
+            
+            document.getElementById('audio-section').classList.toggle('hidden', method !== 'audio');
+            document.getElementById('text-section').classList.toggle('hidden', method !== 'texto');
+            
+            if (method === 'audio' && isRecording) {
+                stopRecording();
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => {
+                s.classList.remove('active');
+            });
+            
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.classList.add('active');
+                currentSection = sectionId;
+                
+                if (sectionId === 'diagnostico') {
+                    renderQuestion();
+                } else if (sectionId === 'dashboard') {
+                    updateDashboard();
+                }
+            }
+            
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function openPreDiagnostico() {
+            const modal = document.getElementById('pre-diagnostico-modal');
+            modal.classList.add('active');
+            resetPreDiagnostico();
+            requestAudioPermission();
+        }
+
+        function closePreDiagnostico() {
+            const modal = document.getElementById('pre-diagnostico-modal');
+            modal.classList.remove('active');
+            if (isRecording) {
+                stopRecording();
+            }
+        }
+
+        function resetPreDiagnostico() {
+            document.getElementById('audio-section').classList.remove('hidden');
+            document.getElementById('text-section').classList.add('hidden');
+            document.getElementById('analysis-section').classList.add('hidden');
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('recording-text').textContent = 'Clique para iniciar a gravação (máx. 5 min)';
+            document.getElementById('mic-icon').className = 'fas fa-microphone text-white text-3xl';
+            document.getElementById('record-btn').classList.remove('recording');
+            document.getElementById('record-btn').classList.add('pulse-ring');
+            document.getElementById('recording-indicator').classList.add('hidden');
+            document.getElementById('company-description').value = '';
+            document.getElementById('char-count').textContent = '0 / 2000';
+            document.getElementById('analyze-text-btn').disabled = true;
+            switchInputMethod('audio');
+            recordingTime = 0;
+        }
+
+        async function toggleRecording() {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        analyzeAudio();
+                    };
+                    
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordingTime = 0;
+                    
+                    const btn = document.getElementById('record-btn');
+                    btn.classList.remove('pulse-ring');
+                    btn.classList.add('recording');
+                    
+                    document.getElementById('recording-indicator').classList.remove('hidden');
+                    document.getElementById('audio-visualizer').classList.remove('opacity-0');
+                    document.getElementById('recording-text').textContent = 'Gravando... Clique para parar';
+                    document.getElementById('mic-icon').className = 'fas fa-stop text-white text-3xl';
+                    
+                    recordingInterval = setInterval(() => {
+                        recordingTime++;
+                        const minutes = Math.floor(recordingTime / 60);
+                        const seconds = recordingTime % 60;
+                        document.getElementById('timer').textContent = 
+                            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                        
+                        const bars = document.querySelectorAll('.audio-bar');
+                        bars.forEach(bar => {
+                            bar.style.height = Math.random() * 80 + 20 + '%';
+                        });
+                        
+                        if (recordingTime >= 300) {
+                            stopRecording();
+                        }
+                    }, 1000);
+                    
+                } catch (err) {
+                    alert('Erro ao acessar microfone. Verifique se deu permissão ao navegador.');
+                    console.error(err);
+                }
+            } else {
+                stopRecording();
+            }
+        }
+
+        function stopRecording() {
+            if (isRecording && mediaRecorder) {
+                mediaRecorder.stop();
+                isRecording = false;
+                clearInterval(recordingInterval);
+                
+                const btn = document.getElementById('record-btn');
+                btn.classList.remove('recording');
+                btn.classList.add('pulse-ring');
+                
+                document.getElementById('recording-indicator').classList.add('hidden');
+                document.getElementById('audio-visualizer').classList.add('opacity-0');
+                document.getElementById('recording-text').textContent = 'Processando áudio...';
+                document.getElementById('mic-icon').className = 'fas fa-microphone text-white text-3xl';
+                
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function analyzeAudio() {
+            document.getElementById('audio-section').classList.add('hidden');
+            document.getElementById('text-section').classList.add('hidden');
+            document.getElementById('analysis-section').classList.remove('hidden');
+            
+            runAnalysisSimulation('audio');
+        }
+
+        function analyzeText() {
+            const text = document.getElementById('company-description').value;
+            if (text.length < 50) {
+                alert('Por favor, digite pelo menos 50 caracteres para uma análise adequada.');
+                return;
+            }
+            
+            document.getElementById('audio-section').classList.add('hidden');
+            document.getElementById('text-section').classList.add('hidden');
+            document.getElementById('analysis-section').classList.remove('hidden');
+            
+            runAnalysisSimulation('texto');
+        }
+
+        function runAnalysisSimulation(source) {
+            const statuses = source === 'audio' ? [
+                "Transcrevendo áudio...",
+                "Analisando padrões de fala...",
+                "Identificando keywords...",
+                "Processando contexto empresarial...",
+                "Gerando insights personalizados..."
+            ] : [
+                "Analisando texto...",
+                "Identificando contexto do negócio...",
+                "Processando desafios mencionados...",
+                "Avaliando maturidade comercial...",
+                "Gerando insights personalizados..."
+            ];
+            
+            let progress = 0;
+            let statusIdx = 0;
+            
+            const interval = setInterval(() => {
+                progress += 2;
+                document.getElementById('analysis-progress').style.width = progress + '%';
+                
+                if (progress % 20 === 0 && statusIdx < statuses.length) {
+                    document.getElementById('analysis-status').textContent = statuses[statusIdx];
+                    statusIdx++;
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(showPreDiagnosisResults, 500);
+                }
+            }, 60);
+        }
+
+        function showPreDiagnosisResults() {
+            document.getElementById('analysis-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+            
+            const results = [
+                { area: "Clareza da Oferta", score: Math.floor(Math.random() * 25) + 55, insight: "Sua proposta de valor precisa de mais clareza na comunicação. Tente focar em resultados concretos que seus clientes obterão." },
+                { area: "Processos Comerciais", score: Math.floor(Math.random() * 25) + 45, insight: "Identificamos falta de padronização no funil de vendas. Documente as etapas principais do seu processo comercial." },
+                { area: "Gestão de Dados", score: Math.floor(Math.random() * 30) + 35, insight: "É necessário implementar KPIs mais robustos para acompanhar o desempenho da equipe comercial." },
+                { area: "Tecnologia", score: Math.floor(Math.random() * 30) + 50, insight: "Considere adotar ferramentas de automação para otimizar o tempo da sua equipe." }
+            ];
+            
+            const container = document.getElementById('pre-diagnosis-results');
+            container.innerHTML = results.map(r => {
+                const color = r.score >= 70 ? 'green' : r.score >= 50 ? 'yellow' : 'red';
+                const icon = r.score >= 70 ? 'fa-check-circle' : r.score >= 50 ? 'fa-exclamation-circle' : 'fa-times-circle';
+                return `
+                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-${color}-500 hover:shadow-md transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fas ${icon} text-${color}-500"></i>
+                                <h4 class="font-bold text-gray-800">${r.area}</h4>
+                            </div>
+                            <span class="font-bold text-${color}-600 text-lg">${r.score}%</span>
+                        </div>
+                        <p class="text-gray-600 text-sm leading-relaxed">${r.insight}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getQuestionInfo(index) {
+            let count = 0;
+            for (let i = 0; i < areas.length; i++) {
+                for (let j = 0; j < areas[i].questions.length; j++) {
+                    if (count === index) {
+                        return { areaIndex: i, questionIndex: j, area: areas[i], question: areas[i].questions[j] };
+                    }
+                    count++;
+                }
+            }
+            return null;
+        }
+
+        function getTotalQuestions() {
+            return areas.reduce((acc, a) => acc + a.questions.length, 0);
+        }
+
+        function renderQuestion() {
+            const info = getQuestionInfo(currentQuestion);
+            if (!info) return;
+            
+            const totalQuestions = getTotalQuestions();
+            const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+            
+            document.getElementById('area-number').textContent = `Área ${info.areaIndex + 1} de ${areas.length}`;
+            document.getElementById('area-title').textContent = info.area.name;
+            document.getElementById('area-description').textContent = info.area.description;
+            document.getElementById('question-counter').textContent = `Pergunta ${currentQuestion + 1} de ${totalQuestions}`;
+            
+            document.getElementById('main-progress').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = Math.round(progress) + '%';
+            
+            const container = document.getElementById('question-content');
+            container.innerHTML = `
+                <h4 class="text-xl font-semibold mb-6 text-gray-800 leading-relaxed">${info.question.text}</h4>
+                <div class="space-y-3">
+                    ${info.question.options.map((opt, idx) => `
+                        <label class="option-label flex items-center p-4 border-2 rounded-xl ${answers[currentQuestion] === idx ? 'selected border-purple-500 bg-purple-50' : 'border-gray-200'}">
+                            <input type="radio" name="answer" value="${idx}" class="w-5 h-5 text-purple-600 cursor-pointer" 
+                                ${answers[currentQuestion] === idx ? 'checked' : ''} 
+                                onchange="selectAnswer(${idx})">
+                            <span class="ml-3 text-gray-700 font-medium">${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (currentQuestion === totalQuestions - 1) {
+                nextBtn.innerHTML = 'Ver Resultados <i class="fas fa-chart-bar ml-2"></i>';
+            } else {
+                nextBtn.innerHTML = 'Próximo <i class="fas fa-arrow-right ml-2"></i>';
+            }
+            
+            document.querySelectorAll('.area-summary-card').forEach((card, idx) => {
+                if (idx < info.areaIndex) {
+                    card.classList.remove('opacity-50');
+                    card.classList.add('border-purple-500', 'bg-purple-50');
+                } else if (idx === info.areaIndex) {
+                    card.classList.remove('opacity-50');
+                    card.classList.add('border-purple-500', 'ring-2', 'ring-purple-300');
+                } else {
+                    card.classList.add('opacity-50');
+                    card.classList.remove('border-purple-500', 'bg-purple-50', 'ring-2', 'ring-purple-300');
+                }
+            });
+        }
+
+        function selectAnswer(value) {
+            answers[currentQuestion] = value;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            const totalQuestions = getTotalQuestions();
+            
+            if (currentQuestion < totalQuestions - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showSection('dashboard');
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function calculateScores() {
+            const scores = [];
+            
+            areas.forEach((area, areaIdx) => {
+                let areaScore = 0;
+                let answered = 0;
+                let questionOffset = 0;
+                
+                for (let i = 0; i < areaIdx; i++) {
+                    questionOffset += areas[i].questions.length;
+                }
+                
+                area.questions.forEach((_, qIdx) => {
+                    const globalIdx = questionOffset + qIdx;
+                    if (answers[globalIdx] !== undefined) {
+                        areaScore += (answers[globalIdx] + 1) * 20;
+                        answered++;
+                    }
+                });
+                
+                scores.push(answered > 0 ? Math.round(areaScore / answered) : Math.floor(Math.random() * 40) + 30);
+            });
+            
+            return scores;
+        }
+
+        function updateDashboard() {
+            const scores = calculateScores();
+            const overall = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+            
+            document.getElementById('overall-score').textContent = overall + '%';
+            setTimeout(() => {
+                document.getElementById('overall-bar').style.width = overall + '%';
+            }, 100);
+            
+            const statusBadge = document.getElementById('status-badge');
+            const statusText = document.getElementById('status-text');
+            
+            if (overall >= 80) {
+                statusBadge.className = 'inline-flex items-center px-4 py-2 rounded-full bg-green-100 text-green-800 font-semibold';
+                statusBadge.innerHTML = '<i class="fas fa-check-circle mr-2"></i><span>Excelente</span>';
+                statusText.textContent = 'Sua gestão comercial está madura e performática. Mantenha os padrões!';
+            } else if (overall >= 60) {
+                statusBadge.className = 'inline-flex items-center px-4 py-2 rounded-full bg-blue-100 text-blue-800 font-semibold';
+                statusBadge.innerHTML = '<i class="fas fa-thumbs-up mr-2"></i><span>Bom</span>';
+                statusText.textContent = 'Boa base, mas há espaço para otimizações importantes.';
+            } else if (overall >= 40) {
+                statusBadge.className = 'inline-flex items-center px-4 py-2 rounded-full bg-yellow-100 text-yellow-800 font-semibold';
+                statusBadge.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i><span>Em Desenvolvimento</span>';
+                statusText.textContent = 'Vários pontos críticos precisam de atenção imediata.';
+            } else {
+                statusBadge.className = 'inline-flex items-center px-4 py-2 rounded-full bg-red-100 text-red-800 font-semibold';
+                statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i><span>Crítico</span>';
+                statusText.textContent = 'Sua gestão comercial precisa de reestruturação urgente.';
+            }
+            
+            const criticalAreas = scores.filter(s => s < 60).length;
+            document.getElementById('next-steps-count').textContent = criticalAreas + (criticalAreas === 1 ? ' área' : ' áreas');
+            
+            updateCharts(scores);
+            updateDetailedResults(scores);
+            updateActionPlan(scores);
+        }
+
+        function updateCharts(scores) {
+            if (window.radarChartInstance) {
+                window.radarChartInstance.destroy();
+            }
+            if (window.barChartInstance) {
+                window.barChartInstance.destroy();
+            }
+            
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            window.radarChartInstance = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: areas.map(a => a.name.split(' ')[0]),
+                    datasets: [{
+                        label: 'Score Atual',
+                        data: scores,
+                        backgroundColor: 'rgba(147, 51, 234, 0.2)',
+                        borderColor: 'rgba(147, 51, 234, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(147, 51, 234, 1)'
+                    }, {
+                        label: 'Meta',
+                        data: [90, 90, 90, 90, 90, 90, 90],
+                        backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                        borderColor: 'rgba(236, 72, 153, 0.5)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            window.barChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: areas.map(a => a.name.split(' ')[0]),
+                    datasets: [{
+                        label: 'Pontuação',
+                        data: scores,
+                        backgroundColor: scores.map(s => 
+                            s >= 80 ? 'rgba(34, 197, 94, 0.8)' :
+                            s >= 60 ? 'rgba(59, 130, 246, 0.8)' :
+                            s >= 40 ? 'rgba(234, 179, 8, 0.8)' :
+                            'rgba(239, 68, 68, 0.8)'
+                        ),
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateDetailedResults(scores) {
+            const container = document.getElementById('detailed-results');
+            container.innerHTML = areas.map((area, idx) => {
+                const score = scores[idx];
+                const color = score >= 80 ? 'green' : score >= 60 ? 'blue' : score >= 40 ? 'yellow' : 'red';
+                const status = score >= 80 ? 'Excelente' : score >= 60 ? 'Bom' : score >= 40 ? 'Regular' : 'Crítico';
+                
+                return `
+                    <div class="p-6 hover:bg-gray-50 transition">
+                        <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-${area.color}-100 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas ${area.icon} text-${area.color}-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg text-gray-800">${area.name}</h4>
+                                    <p class="text-gray-600 text-sm">${area.description}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-3xl font-bold text-${color}-600">${score}%</span>
+                                <span class="block text-sm text-${color}-600 font-semibold">${status}</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+                            <div class="bg-${color}-500 h-2 rounded-full transition-all duration-1000" style="width: ${score}%"></div>
+                        </div>
+                        <div class="mt-2 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                            ${getRecommendation(area.name, score)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getRecommendation(areaName, score) {
+            if (score < 40) return "⚠️ <strong>Prioridade máxima:</strong> Esta área precisa de atenção imediata. Recomendamos consultoria especializada para reestruturação.";
+            if (score < 60) return "📈 <strong>Oportunidade de melhoria:</strong> Foque em implementar processos básicos e treinamentos. Pequenas mudanças trarão resultados significativos.";
+            if (score < 80) return "✅ <strong>Bom desempenho:</strong> Continue otimizando e documentando os processos existentes. Você está no caminho certo!";
+            return "🌟 <strong>Excelência:</strong> Mantenha os padrões e compartilhe as boas práticas com outras áreas da empresa.";
+        }
+
+        function updateActionPlan(scores) {
+            const container = document.getElementById('action-plan');
+            const weakAreas = areas
+                .map((a, i) => ({ ...a, score: scores[i], index: i }))
+                .filter(a => a.score < 70)
+                .sort((a, b) => a.score - b.score)
+                .slice(0, 3);
+            
+            if (weakAreas.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white bg-opacity-20 rounded-xl p-6 border border-white border-opacity-30">
+                        <div class="flex items-center gap-3 mb-2">
+                            <i class="fas fa-trophy text-2xl"></i>
+                            <h4 class="font-bold text-xl">Parabéns!</h4>
+                        </div>
+                        <p class="opacity-90">Sua gestão comercial está em excelente nível. Foque em manter os padrões e inovar nas estratégias.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = weakAreas.map((area, idx) => `
+                <div class="bg-white bg-opacity-20 rounded-xl p-4 flex items-start gap-4 border border-white border-opacity-20 hover:bg-opacity-30 transition">
+                    <div class="w-10 h-10 rounded-full bg-white text-purple-600 flex items-center justify-center font-bold flex-shrink-0 text-lg">
+                        ${idx + 1}
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-lg mb-1">${area.name} <span class="text-sm font-normal opacity-80">(${area.score}%)</span></h4>
+                        <ul class="text-sm space-y-1 opacity-90 mt-2">
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle mt-1 flex-shrink-0"></i>
+                                <span>${getActionItem(area.name, 1)}</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle mt-1 flex-shrink-0"></i>
+                                <span>${getActionItem(area.name, 2)}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getActionItem(area, num) {
+            const actions = {
+                "Oferta e Proposta de Valor": [
+                    "Reescreva sua proposta de valor focando em resultados concretos e mensuráveis para o cliente",
+                    "Realize entrevistas com clientes para entender a percepção real de valor entregue"
+                ],
+                "Segmentação e Público-Alvo": [
+                    "Crie uma persona detalhada do cliente ideal com dados demográficos e comportamentais",
+                    "Segmente sua base de leads por perfil comportamental e necessidades específicas"
+                ],
+                "Funil de Vendas": [
+                    "Mapeie todas as etapas do funil atual e identifique gargalos de conversão",
+                    "Implemente um CRM para tracking de oportunidades e previsibilidade de receita"
+                ],
+                "Equipe Comercial": [
+                    "Documente o script de vendas e as principais objeções com respostas padronizadas",
+                    "Institua reuniões semanais de 1:1 com cada vendedor para acompanhamento"
+                ],
+                "Métricas e KPIs": [
+                    "Defina 3 KPIs principais para acompanhar diariamente (ex: ligações, reuniões, propostas)",
+                    "Crie um dashboard simples em planilha ou BI para visualização em tempo real"
+                ],
+                "Tecnologia e Ferramentas": [
+                    "Avalie e implemente um CRM adequado ao tamanho da empresa (HubSpot, Pipedrive, etc)",
+                    "Automatize o primeiro email de follow-up após contato inicial"
+                ],
+                "Pós-venda e Retenção": [
+                    "Crie um checklist de onboarding para novos clientes com milestones claros",
+                    "Implemente pesquisa NPS mensal para medir satisfação e identificar risco de churn"
+                ]
+            };
+            return actions[area][num - 1];
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const scores = calculateScores();
+            const overall = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+            
+            doc.setFillColor(147, 51, 234);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(20);
+            doc.text('Diagnóstico Empresarial', 105, 20, { align: 'center' });
+            doc.setFontSize(14);
+            doc.text('AI Client Journey', 105, 32, { align: 'center' });
+            
+            doc.setTextColor(100, 100, 100);
+            doc.setFontSize(10);
+            doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 20, 55);
+            
+            doc.setTextColor(147, 51, 234);
+            doc.setFontSize(24);
+            doc.text(`Score Geral: ${overall}%`, 20, 75);
+            
+            doc.setDrawColor(147, 51, 234);
+            doc.setFillColor(147, 51, 234);
+            doc.rect(20, 80, overall * 1.5, 8, 'F');
+            doc.setDrawColor(200, 200, 200);
+            doc.rect(20, 80, 150, 8, 'S');
+            
+            let y = 105;
+            doc.setFontSize(14);
+            doc.setTextColor(50, 50, 50);
+            doc.text('Desempenho por Área:', 20, y);
+            y += 15;
+            
+            doc.setFontSize(11);
+            areas.forEach((area, idx) => {
+                const score = scores[idx];
+                
+                if (y > 270) {
+                    doc.addPage();
+                    y = 30;
+                }
+                
+                doc.setTextColor(80, 80, 80);
+                doc.text(`${area.name}: ${score}%`, 25, y);
+                
+                if (score >= 80) doc.setFillColor(34, 197, 94);
+                else if (score >= 60) doc.setFillColor(59, 130, 246);
+                else if (score >= 40) doc.setFillColor(234, 179, 8);
+                else doc.setFillColor(239, 68, 68);
+                
+                doc.rect(25, y + 2, score * 1.2, 5, 'F');
+                doc.setDrawColor(200, 200, 200);
+                doc.rect(25, y + 2, 120, 5, 'S');
+                
+                y += 18;
+            });
+            
+            if (y > 220) {
+                doc.addPage();
+                y = 30;
+            } else {
+                y += 10;
+            }
+            
+            doc.setFontSize(16);
+            doc.setTextColor(147, 51, 234);
+            doc.text('Plano de Ação Prioritário', 105, y, { align: 'center' });
+            y += 15;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(50, 50, 50);
+            
+            const weakAreas = areas
+                .map((a, i) => ({ ...a, score: scores[i] }))
+                .filter(a => a.score < 70)
+                .sort((a, b) => a.score - b.score)
+                .slice(0, 3);
+            
+            if (weakAreas.length === 0) {
+                doc.text('Parabéns! Sua gestão está em excelente nível.', 20, y);
+            } else {
+                weakAreas.forEach((area, idx) => {
+                    if (y > 260) {
+                        doc.addPage();
+                        y = 30;
+                    }
+                    
+                    doc.setFontSize(12);
+                    doc.setTextColor(80, 80, 80);
+                    doc.text(`${idx + 1}. ${area.name} (${area.score}%)`, 20, y);
+                    
+                    doc.setFontSize(10);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text(`Acao: ${getActionItem(area.name, 1)}`, 25, y + 8);
+                    doc.text(`Acao: ${getActionItem(area.name, 2)}`, 25, y + 16);
+                    
+                    y += 28;
+                });
+            }
+            
+            const pageCount = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text('Gerado por AI Client Journey', 105, 290, { align: 'center' });
+            }
+            
+            doc.save('diagnostico-empresarial.pdf');
+        }
+
+        document.getElementById('pre-diagnostico-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePreDiagnostico();
+            }
+        });
+    </script>
+</body>
+</html>
